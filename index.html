@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pícara Play: Disfruta de la serie completa 'La Pícara Soñadora' con sus 80 episodios. Reproductor cinematográfico fluido y responsivo.">
+  <title>La Pícara Soñadora | Serie Completa y Reproductor de Cine</title>
+  
+  <!-- Iconos Lucide (CDN de peso ligero para iconos hermosos en SVG) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Enlace a la hoja de estilos premium -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-wrapper">
+    <!-- Efectos de brillo ambiental de fondo -->
+    <div class="glow-backdrop"></div>
+    <div class="glow-backdrop-2"></div>
+
+    <!-- ----------------------------------------------------
+         BARRA DE NAVEGACIÓN (Navbar)
+         ---------------------------------------------------- -->
+    <header class="navbar" id="appHeader">
+      <a href="#" class="logo-container" id="logoLink">
+        <div class="logo-icon"></div>
+        <h1 class="logo-text">LA PÍCARA<span>SOÑADORA</span></h1>
+      </a>
+      
+      <div class="nav-controls">
+        <div class="search-box-wrapper">
+          <i data-lucide="search" class="search-icon"></i>
+          <input 
+            type="text" 
+            id="searchInput" 
+            class="search-input" 
+            placeholder="Buscar capítulos por número o sinopsis..." 
+            autocomplete="off"
+            aria-label="Buscar capítulos"
+          >
+        </div>
+        
+        <button class="btn-accent" id="btnBingeWatch" aria-label="Reproducir maratón de capítulos">
+          <i data-lucide="play" style="width: 16px; height: 16px;"></i>
+          Maratón Play
+        </button>
+      </div>
+    </header>
+
+    <!-- ----------------------------------------------------
+         CONTENIDO PRINCIPAL (Dashboard)
+         ---------------------------------------------------- -->
+    <main class="main-content" id="mainContent">
+      
+      <!-- Cabecera de la sección activa compacta y limpia -->
+      <section class="section-header" id="sectionHeader">
+        <div class="section-info">
+          <span class="section-subtitle">Telenovela Completa en HD</span>
+          <h2 id="heroTitle">La Pícara Soñadora</h2>
+          <p>Selecciona cualquiera de los 80 capítulos para reproducir al instante sin salir de la página.</p>
+        </div>
+        
+        <div class="chapter-count-badge" id="chapterCountBadge">
+          Capítulos: <span id="chapterCountText">0</span>
+        </div>
+      </section>
+
+      <!-- Rejilla de tarjetas de capítulos cargados dinámicamente -->
+      <div class="chapters-grid" id="chaptersGrid" role="region" aria-live="polite">
+        <!-- Generado dinámicamente por JavaScript -->
+      </div>
+
+      <!-- ----------------------------------------------------
+           PANTALLA DE ONBOARDING / ESTADO VACÍO (Empty State)
+           ---------------------------------------------------- -->
+      <div class="empty-state" id="emptyState" style="display: none;">
+        <div class="empty-icon-glow">
+          <i data-lucide="file-video" class="empty-icon-svg"></i>
+        </div>
+        <h3>¡Bienvenido a Pícara Play!</h3>
+        <p>
+          No hemos encontrado enlaces de capítulos configurados en tu archivo <code>links.txt</code> o el formato está incorrecto. 
+          Agrega los enlaces de Google Drive para que aparezcan en esta pantalla automáticamente.
+        </p>
+        
+        <div class="empty-state-guide">
+          <code>
+            La Pícara Soñadora<br>
+            Capitulo 1 https://drive.google.com/file/d/.../view<br>
+            Capitulo 2 https://drive.google.com/file/d/.../view
+          </code>
+        </div>
+        
+        <button class="btn-accent" id="btnLoadDemos" aria-label="Cargar enlaces de demostración" style="display:none;">
+          Cargar Capítulos Demo
+        </button>
+      </div>
+
+    </main>
+
+    <!-- ----------------------------------------------------
+         REPRODUCTOR MODAL CINEMATOGRÁFICO (<dialog>)
+         ---------------------------------------------------- -->
+    <dialog class="cinema-modal" id="cinemaModal" aria-labelledby="modalChapterTitle" aria-modal="true">
+      <div class="modal-container">
+        
+        <!-- Cabecera del reproductor con botón externo salvavidas -->
+        <div class="modal-header">
+          <div class="modal-title-info">
+            <span class="modal-chapter-label" id="modalChapterLabel">CAPÍTULO 1</span>
+            <h3 class="modal-chapter-title" id="modalChapterTitle">Nombre del Capítulo</h3>
+          </div>
+          <div class="modal-header-actions" style="display: flex; align-items: center; gap: 0.75rem;">
+            <a href="#" target="_blank" class="btn-external-link" id="btnExternalLink" title="Ver directamente en Google Drive" style="text-decoration: none;">
+              <i data-lucide="external-link" style="width: 16px; height: 16px;"></i>
+              <span>Abrir en Google Drive</span>
+            </a>
+            <button class="btn-maximize-modal" id="btnMaximizeModal" aria-label="Maximizar en pantalla" title="Maximizar en pantalla">
+              <i data-lucide="maximize" style="width: 18px; height: 18px;"></i>
+            </button>
+            <button class="btn-close-modal" id="btnCloseModal" aria-label="Cerrar reproductor">
+              <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Zona del reproductor de video (Relación aspecto 16:9) -->
+        <div class="modal-video-viewport" id="modalVideoViewport">
+          <!-- Inyectado dinámicamente: <video> o <iframe> -->
+        </div>
+
+        <!-- Panel de control inferior y sinopsis -->
+        <div class="modal-footer">
+          <div class="modal-description-box">
+            <h4>Sinopsis del Capítulo</h4>
+            <p class="modal-desc-content" id="modalDescContent">Cargando sinopsis...</p>
+            <div class="modal-playback-tip">
+              <i data-lucide="info" style="width: 14px; height: 14px; color: var(--accent-cyan); flex-shrink: 0; margin-top: 2px;"></i>
+              <span>¿No se reproduce? Algunos navegadores bloquean el reproductor integrado por privacidad. Haz clic en <strong>"Abrir en Google Drive"</strong> arriba para verlo directamente.</span>
+            </div>
+          </div>
+          
+          <div class="modal-navigation-controls">
+            <button class="btn-nav nav-prev" id="btnNavPrev" aria-label="Capítulo anterior">
+              <i data-lucide="chevron-left" style="width: 18px; height: 18px;"></i>
+              Anterior
+            </button>
+            
+            <button class="btn-nav nav-next" id="btnNavNext" aria-label="Siguiente capítulo">
+              Siguiente
+              <i data-lucide="chevron-right" style="width: 18px; height: 18px;"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </dialog>
+
+    <!-- ----------------------------------------------------
+         PIE DE PÁGINA (Footer)
+         ---------------------------------------------------- -->
+    <footer class="app-footer" id="appFooter">
+      <p>&copy; 2026 <strong>La Pícara Soñadora - Pícara Play</strong>. Todos los derechos reservados.</p>
+      <p>Desarrollado con una estética cinematográfica responsiva de alto rendimiento.</p>
+    </footer>
+  </div>
+
+  <!-- Lógica interactiva de la aplicación -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
